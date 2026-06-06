@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>Voice Servo Control</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+padding-top:40px;
+}
+
+button{
+padding:20px;
+font-size:22px;
+}
+
+#result{
+margin-top:20px;
+font-size:22px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Voice Controlled Servo</h1>
+
+<button onclick="startListening()">
+🎤 Speak
+</button>
+
+<p id="result"></p>
+
+<script>
+
+const ESP_IP = "192.168.4.1";
+
+function startListening(){
+
+const recognition =
+new(window.SpeechRecognition ||
+window.webkitSpeechRecognition)();
+
+recognition.lang = "en-US";
+
+recognition.start();
+
+recognition.onresult = function(event){
+
+let command =
+event.results[0][0].transcript.toLowerCase();
+
+document.getElementById("result")
+.innerHTML =
+"You said: " + command;
+
+if(command.includes("open")){
+
+fetch("http://" + ESP_IP + "/open")
+.then(response => response.text())
+.then(data => console.log(data));
+
+}
+
+if(command.includes("close")){
+
+fetch("http://" + ESP_IP + "/close")
+.then(response => response.text())
+.then(data => console.log(data));
+
+}
+
+};
+
+recognition.onerror = function(event){
+
+document.getElementById("result")
+.innerHTML =
+"Error: " + event.error;
+
+};
+
+}
+
+</script>
+
+</body>
+</html>
